@@ -1,55 +1,68 @@
 # CineList
 
-Web Programming 2026 final projesi. Film arayıp izleme listesine ekleme, izlediklerini işaretleme ve puan/yorum bırakma uygulaması.
+Web Programming 2026 final project. CineList is a full-stack web app where users discover movies, keep a personal watchlist, mark what they have watched, and write ratings and reviews.
 
-**Ekip:** Zeynep Şevval Pulatkan (240408013) – Frontend · Aslı Yazıcı (240408031) – Backend
+**GitHub repository:** https://github.com/octobrsky/cinelist
 
-| Katman | Teknoloji |
+**Team**
+
+| Member | Student ID | Role |
+| --- | --- | --- |
+| Zeynep Şevval Pulatkan | 240408013 | Frontend (React UI) + Reviews feature |
+| Aslı Yazıcı | 240408031 | Backend (Express API, MongoDB, auth) + Watchlist feature |
+
+| Layer | Technology |
 | --- | --- |
 | Frontend | React 18, Vite, React Router, Axios, Tailwind CSS |
 | Backend | Node.js, Express, Mongoose, bcryptjs, JWT (httpOnly cookie), express-validator |
-| Veritabanı | MongoDB Atlas |
-| Dış API | TMDB (The Movie Database) |
+| Database | MongoDB Atlas |
+| External API | TMDB (The Movie Database) |
 
 ---
 
-## 1. Gerekenler (bir kere)
+## 1. Requirements
 
-1. **Node.js 18 veya üstü** – https://nodejs.org (LTS sürümünü kurun). Kontrol: `node -v`
-2. **MongoDB Atlas hesabı (ücretsiz)** – https://www.mongodb.com/atlas
-   - Ücretsiz (M0) bir cluster oluşturun.
-   - *Database Access* → kullanıcı adı ve şifre ile bir kullanıcı ekleyin.
-   - *Network Access* → `0.0.0.0/0` ekleyin (her yerden erişim).
-   - *Connect → Drivers* → bağlantı adresini kopyalayın. `<password>` yerine şifrenizi yazın, `.net/` sonrasına `cinelist` ekleyin:
-     `mongodb+srv://kullanici:sifre@cluster0.xxxxx.mongodb.net/cinelist`
-3. **TMDB API anahtarı (ücretsiz)** – https://www.themoviedb.org/signup ile hesap açın, sonra
-   *Settings → API* sayfasından "API Key" alın.
+- **Node.js 18 or newer** – https://nodejs.org (LTS). Check with `node -v`.
+- A **MongoDB connection string** and a **TMDB API key**, placed in `server/.env` (see step 2).
 
-## 2. Backend'i çalıştırma
+> **Note for the instructor:** the submitted ZIP already contains a filled-in `server/.env`, so you can skip to step 3.
+> The `.env` file is not in the GitHub repository on purpose, because it contains secrets.
+
+## 2. Configure the backend (only if `server/.env` is missing)
+
+```bash
+cd server
+cp .env.example .env
+```
+
+Open `server/.env` and fill in:
+
+```
+PORT=5050
+MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/cinelist
+JWT_SECRET=any-long-random-string
+TMDB_API_KEY=your-tmdb-api-key
+CLIENT_URL=http://localhost:5173
+NODE_ENV=development
+```
+
+- **MongoDB:** create a free M0 cluster on https://www.mongodb.com/atlas, add a database user,
+  allow access from anywhere (`0.0.0.0/0`) under *Network Access*, then copy the connection string
+  from *Connect → Drivers* and add `cinelist` after `.net/`.
+- **TMDB:** create an account on https://www.themoviedb.org, then go to *Settings → API* and copy the **API Key**.
+
+## 3. Run the backend
 
 ```bash
 cd server
 npm install
-cp .env.example .env        # Windows: copy .env.example .env
-```
-
-`server/.env` dosyasını açıp doldurun:
-
-```
-MONGODB_URI=mongodb+srv://...      # Atlas adresiniz
-JWT_SECRET=uzun-rastgele-bir-yazi  # herhangi bir uzun metin
-TMDB_API_KEY=...                   # TMDB anahtarınız
-CLIENT_URL=http://localhost:5173
-```
-
-```bash
 npm run dev
 ```
 
-`MongoDB connected` ve `CineList API running on http://localhost:5000` yazısını görmelisiniz.
-Kontrol: tarayıcıda http://localhost:5000/api/health → `{"ok":true}`
+You should see `MongoDB connected` and `CineList API running on http://localhost:5050`.
+Health check: http://localhost:5050/api/health returns `{"ok":true}`.
 
-## 3. Frontend'i çalıştırma (ikinci terminal)
+## 4. Run the frontend (in a second terminal)
 
 ```bash
 cd client
@@ -57,88 +70,88 @@ npm install
 npm run dev
 ```
 
-http://localhost:5173 adresini açın. Geliştirme sırasında `/api` istekleri otomatik olarak 5000 portuna gider.
+Open http://localhost:5173. During development, Vite forwards all `/api` requests to port 5050.
 
-## 4. Testler
+## 5. Tests
 
 ```bash
 cd server
 npm test
 ```
 
-Testler internete ve veritabanına ihtiyaç duymaz (TMDB taklit edilir): doğrulama kuralları, giriş gerektiren
-yolların 401 döndürmesi, TMDB önbelleği vb. kontrol edilir. Postman ile tüm uç noktaları da deneyebilirsiniz (aşağıdaki tablo).
+The tests need no database or internet connection (TMDB is mocked). They check input validation,
+that protected routes return 401, TMDB caching, and error handling.
 
 ---
 
-## Özellikler
+## Features
 
-- Kayıt, giriş, çıkış (şifreler bcrypt ile hashlenir, JWT 7 gün geçerli, httpOnly cookie)
-- Keşfet sayfası: haftanın trendleri, popüler filmler, türe göre filtre, sayfalama
-- Arama: navbar'da 400 ms gecikmeli canlı öneriler + tam sonuç sayfası
-- Film detayı: afiş, süre, türler, ilk 6 oyuncu, TMDB puanı ve CineList kullanıcı ortalaması
-- İzleme listesi: ekle/çıkar, *Want to Watch* / *Watched*, tür filtresi, tarih/başlık/puan sıralaması
-- Yorumlar: 1–5 yıldız + metin, kendi yorumunu düzenleme/silme, film başına bir yorum
-- Profil: izlenen film sayısı, verilen ortalama puan, favori tür (MongoDB aggregation), son yorumlar, avatar ve bio düzenleme
-- Açık/koyu tema, mobil uyumlu tasarım, bildirim (toast) mesajları, 404 sayfası
+- Register, log in, log out (passwords hashed with bcrypt, 7-day JWT in an httpOnly cookie)
+- Discover page: trending movies of the week, popular movies, genre filter, pagination
+- Search: live suggestions in the navbar (400 ms debounce) and a full results page
+- Movie detail page: poster, runtime, genres, top 6 cast, TMDB score and average CineList rating
+- Watchlist: add/remove, *Want to Watch* / *Watched* status, genre filter, sort by date, title or rating
+- Reviews: 1–5 stars plus text, edit/delete your own review, one review per movie per user
+- Profile: movies watched, average rating given, favourite genre (MongoDB aggregation), recent reviews, editable avatar and bio
+- Light/dark theme, responsive layout with a mobile menu, toast notifications, 404 page
 
-## Sayfalar
+## Pages
 
-| Yol | Sayfa | Erişim |
+| Route | Page | Access |
 | --- | --- | --- |
-| `/` | Keşfet (trend, popüler, türler) | Herkes |
-| `/search?q=` | Arama sonuçları | Herkes |
-| `/movie/:id` | Film detayı + yorumlar | Herkes (yorum için giriş) |
-| `/watchlist` | İzleme listem | Giriş gerekli |
-| `/profile/:username` | Profil ve istatistikler | Herkes, düzenleme sadece kendi |
-| `/login`, `/register` | Giriş / kayıt | Misafir |
-| `*` | 404 | Herkes |
+| `/` | Discover (trending, popular, genres) | Public |
+| `/search?q=` | Search results | Public |
+| `/movie/:id` | Movie detail + reviews | Public (reviewing needs login) |
+| `/watchlist` | My watchlist | Logged in |
+| `/profile/:username` | Profile and stats | Public; editing only your own |
+| `/login`, `/register` | Auth forms | Guests |
+| `*` | 404 | Public |
 
 ## REST API
 
-| Metot | Uç nokta | Açıklama | Giriş |
+| Method | Endpoint | Description | Login |
 | --- | --- | --- | --- |
-| POST | `/api/auth/register` | Hesap oluştur | – |
-| POST | `/api/auth/login` | Giriş (`login` = e-posta veya kullanıcı adı) | – |
-| POST | `/api/auth/logout` | Çıkış | – |
-| GET | `/api/auth/me` | Giriş yapmış kullanıcı (yoksa `null`) | – |
-| GET | `/api/movies/trending?page=` | Haftanın trendleri | – |
-| GET | `/api/movies/popular?page=` | Popüler filmler | – |
-| GET | `/api/movies/search?q=&page=` | Arama | – |
-| GET | `/api/movies/genres` | Tür listesi | – |
-| GET | `/api/movies/genre/:genreId?page=` | Türe göre filmler | – |
-| GET | `/api/movies/:id` | Detay + CineList ortalaması | – |
-| GET | `/api/movies/:id/reviews` | Filmin yorumları | – |
-| GET | `/api/watchlist?status=&genre=&sort=` | Listem (sort: `added`, `title`, `rating`) | ✓ |
-| GET | `/api/watchlist/genres` | Listemdeki türler | ✓ |
-| POST | `/api/watchlist` | `{ movieId, status? }` ekle | ✓ |
-| PATCH | `/api/watchlist/:id` | `{ status }` değiştir | ✓ |
-| DELETE | `/api/watchlist/:id` | Listeden çıkar | ✓ |
-| POST | `/api/reviews` | `{ movieId, rating, text }` yorum yaz | ✓ |
-| PUT | `/api/reviews/:id` | Kendi yorumunu düzenle | ✓ |
-| DELETE | `/api/reviews/:id` | Kendi yorumunu sil | ✓ |
-| GET | `/api/users/:username` | Profil + istatistik + son yorumlar | – |
-| PUT | `/api/users/:username` | `{ avatarUrl, bio }` kendi profilini güncelle | ✓ |
+| POST | `/api/auth/register` | Create account | – |
+| POST | `/api/auth/login` | Log in (`login` = email or username) | – |
+| POST | `/api/auth/logout` | Log out | – |
+| GET | `/api/auth/me` | Current user (`null` for guests) | – |
+| GET | `/api/movies/trending?page=` | Trending this week | – |
+| GET | `/api/movies/popular?page=` | Popular movies | – |
+| GET | `/api/movies/search?q=&page=` | Search | – |
+| GET | `/api/movies/genres` | Genre list | – |
+| GET | `/api/movies/genre/:genreId?page=` | Movies by genre | – |
+| GET | `/api/movies/:id` | Details + CineList average rating | – |
+| GET | `/api/movies/:id/reviews` | Reviews of a movie | – |
+| GET | `/api/watchlist?status=&genre=&sort=` | My list (sort: `added`, `title`, `rating`) | ✓ |
+| GET | `/api/watchlist/genres` | Genres in my list | ✓ |
+| POST | `/api/watchlist` | Add `{ movieId, status? }` | ✓ |
+| PATCH | `/api/watchlist/:id` | Change `{ status }` | ✓ |
+| DELETE | `/api/watchlist/:id` | Remove from list | ✓ |
+| POST | `/api/reviews` | Write review `{ movieId, rating, text }` | ✓ |
+| PUT | `/api/reviews/:id` | Edit own review | ✓ |
+| DELETE | `/api/reviews/:id` | Delete own review | ✓ |
+| GET | `/api/users/:username` | Profile + stats + recent reviews | – |
+| PUT | `/api/users/:username` | Update own profile `{ avatarUrl, bio }` | ✓ |
 
-## Klasör yapısı
+## Project structure
 
 ```
 cinelist/
 ├── server/                    Express API
 │   ├── src/
-│   │   ├── index.js           Sunucuyu başlatır
-│   │   ├── app.js             Express ayarları ve route'lar
-│   │   ├── config/db.js       MongoDB bağlantısı
+│   │   ├── index.js           Starts the server
+│   │   ├── app.js             Express setup and routes
+│   │   ├── config/db.js       MongoDB connection
 │   │   ├── models/            User, WatchlistItem, Review (Mongoose)
-│   │   ├── routes/            URL → doğrulama → controller
-│   │   ├── controllers/       İş mantığı
+│   │   ├── routes/            URL → validation → controller
+│   │   ├── controllers/       Business logic
 │   │   ├── middleware/        auth (JWT), validate, errorHandler
-│   │   ├── services/tmdb.js   TMDB çağrıları + 10 dk önbellek
+│   │   ├── services/tmdb.js   TMDB calls + 10-minute cache
 │   │   └── utils/
 │   └── tests/api.test.js
-└── client/                    React uygulaması
+└── client/                    React app
     └── src/
-        ├── api/client.js      Tüm API çağrıları (axios)
+        ├── api/client.js      All API calls (axios)
         ├── context/           Auth, Theme, Toast, Watchlist
         ├── components/        MovieCard, MovieGrid, SearchBar, StarRating, ReviewCard,
         │                      ReviewForm, StatusToggle, FilterBar, ProtectedRoute, Navbar, ...
@@ -146,31 +159,14 @@ cinelist/
         └── utils/format.js
 ```
 
-## Yayına alma (Render + Vercel)
+## Troubleshooting
 
-**Backend – Render** (https://render.com → New → Web Service → GitHub reposu):
-- Root directory: `server` · Build: `npm install` · Start: `npm start`
-- Environment: `MONGODB_URI`, `JWT_SECRET`, `TMDB_API_KEY`, `NODE_ENV=production`,
-  `CLIENT_URL=https://<vercel-adresiniz>.vercel.app`
-
-**Frontend – Vercel** (https://vercel.com → New Project → aynı repo):
-- Root directory: `client` · Framework: Vite
-- Environment: `VITE_API_URL=https://<render-adresiniz>.onrender.com/api`
-
-Not: Production'da cookie `SameSite=None; Secure` olarak gönderilir, iki farklı domain arasında giriş çalışır.
-Bazı tarayıcılar (ör. Safari) üçüncü taraf cookie'leri engelleyebilir; sorun olursa tek sunucu seçeneğini kullanın:
-
-**Tek sunucu (alternatif):** `client` içinde `npm run build`, sonra backend'i `SERVE_CLIENT=true` ile başlatın.
-Express hem API'yi hem de React uygulamasını aynı adresten sunar.
-
-## Sık karşılaşılan hatalar
-
-| Hata | Çözüm |
+| Problem | Fix |
 | --- | --- |
-| `MONGODB_URI is missing` | `server/.env` dosyası yok ya da boş. `.env.example`'ı kopyalayın. |
-| `querySrv ENOTFOUND` / bağlanamıyor | Atlas adresi yanlış ya da *Network Access*'te IP izni yok. |
-| `bad auth` | Atlas kullanıcı adı/şifresi yanlış. Şifrede `@` gibi karakter varsa değiştirin. |
-| Filmler gelmiyor, "TMDB error (401)" | `TMDB_API_KEY` yanlış. |
-| Giriş yapınca hemen çıkış oluyor (yayında) | Render'da `NODE_ENV=production` ve doğru `CLIENT_URL` ayarlı mı kontrol edin. |
+| `MONGODB_URI is missing` | `server/.env` is missing or empty. Copy `.env.example` to `.env`. |
+| `querySrv EBADRESP` / `ENOTFOUND` | Some routers can't resolve MongoDB's DNS records. The server retries with public DNS automatically; if it still fails, try another network (e.g. a phone hotspot). |
+| `bad auth` | Wrong MongoDB username or password in `MONGODB_URI`. |
+| `EADDRINUSE :5050` | Another program uses the port. Change `PORT` in `server/.env` and the proxy target in `client/vite.config.js`. |
+| No movies, "TMDB error (401)" | `TMDB_API_KEY` is wrong. |
 
-Film verileri [TMDB](https://www.themoviedb.org/) tarafından sağlanır. Bu ürün TMDB API'sini kullanır ancak TMDB tarafından onaylanmamıştır.
+Movie data is provided by [TMDB](https://www.themoviedb.org/). This product uses the TMDB API but is not endorsed or certified by TMDB.
